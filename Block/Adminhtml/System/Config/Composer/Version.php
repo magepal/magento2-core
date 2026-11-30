@@ -10,6 +10,7 @@ namespace MagePal\Core\Block\Adminhtml\System\Config\Composer;
 use Magento\Backend\Block\Template\Context;
 use Magento\Config\Block\System\Config\Form\Field;
 use Magento\Framework\Data\Form\Element\AbstractElement;
+use Magento\Framework\Escaper;
 use MagePal\Core\Model\Module;
 
 class Version extends Field
@@ -20,17 +21,25 @@ class Version extends Field
     private $module;
 
     /**
+     * @var Escaper
+     */
+    private $escaper;
+
+    /**
      * @param Context $context
      * @param Module $module
+     * @param Escaper $escaper
      * @param array $data
      */
     public function __construct(
         Context $context,
         Module $module,
+        Escaper $escaper,
         array $data = []
     ) {
         parent::__construct($context, $data);
         $this->module = $module;
+        $this->escaper = $escaper;
     }
 
     /**
@@ -53,6 +62,6 @@ class Version extends Field
         $isElementIdModuleName = (strpos((string)$element->getOriginalData('id'), 'MagePal_') === 0);
         $moduleName = $isElementIdModuleName ? $element->getOriginalData('id') : $this->getModuleName();
 
-        return 'v' . $this->module->getInstalledVersion($moduleName);
+        return 'v' . $this->escaper->escapeHtml($this->module->getInstalledVersion($moduleName));
     }
 }

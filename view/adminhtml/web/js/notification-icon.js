@@ -42,7 +42,7 @@ define([
         var openWindow = function ($element) {
             if ($($element).val().length > 2) {
                 var newTab = window.open();
-                newTab.location.href = config.searchUrl + '&q=' + encodeURI($element.val());
+                newTab.location.href = config.searchUrl + '&q=' + encodeURIComponent($element.val());
             }
         };
 

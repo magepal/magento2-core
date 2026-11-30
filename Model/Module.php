@@ -22,7 +22,7 @@ class Module
     const URL = "https://updates.magepal.com/extensions.json";
     const CACHE_KEY = 'magepal_extension_installed_list';
     const SESSION_KEY = 'magepal-core-notification-data';
-    const DATA_VERSION = '1.0.4';
+    const DATA_VERSION = '1.0.5';
     const LIFE_TIME = 604800;
 
     /** @var int $updateCounter */
@@ -177,7 +177,7 @@ class Module
      */
     public function getHash()
     {
-        return sha1(json_encode($this->getPostData()));
+        return hash('sha256', json_encode($this->getPostData()));
     }
 
     public function getProductFeed()
@@ -397,6 +397,10 @@ class Module
             throw new InvalidArgumentException("Unable to unserialize value. Error: " . json_last_error_msg());
         }
 
+        if (!is_array($result) || !array_key_exists('version', $result)) {
+            $result = [];
+        }
+
         return $result;
     }
 
@@ -405,12 +409,17 @@ class Module
      * @param $post
      * @return array
      */
-    protected function callApi($url, $post)
+    private function callApi($url, $post)
     {
+        $allowedHosts = ['updates.magepal.com'];
+        $parsed = parse_url($url, PHP_URL_HOST);
+        if (!$parsed || !in_array($parsed, $allowedHosts, true)) {
+            return [];
+        }
+
         $client = $this->httpClientFactory->create();
-        $client->setOption(CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36');
-        //$client->setOption(CURLOPT_RETURNTRANSFER, 1);
-        $client->setOption(CURLOPT_FOLLOWLOCATION, 1);
+        $client->setOption(CURLOPT_USERAGENT, 'MagePal-Core/1.0 (+https://www.magepal.com)');
+        $client->setOption(CURLOPT_FOLLOWLOCATION, 0);
         $client->get($url. "?" . http_build_query($post));
 
         try {
